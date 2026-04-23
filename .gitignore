@@ -1,0 +1,14 @@
+# 敏感配置
+.env
+.env.local
+
+# 缓存与数据
+comments_cache.json
+__pycache__/
+*.pyc
+
+# 系统
+.DS_Store
+
+# IDE / Claude
+.claude/

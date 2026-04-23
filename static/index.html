@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f0f0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="B站评论监控">
+    <link rel="manifest" href="/manifest.json">
+    <title>B站评论监控</title>
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --card-hover: #222;
+            --border: #2a2a2a;
+            --accent: #00e5a0;
+            --accent2: #3ea6ff;
+            --pink: #fb7299;
+            --text: #e8e8e8;
+            --text2: #a0a0a0;
+            --muted: #666;
+            --dim: #444;
+            --danger: #ff4757;
+            --warning: #ffa502;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: var(--bg); color: var(--text); min-height:100vh; overscroll-behavior:none;
+        }
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-track { background:var(--bg); }
+        ::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+        /* Header */
+        .header {
+            position:sticky; top:0; z-index:100;
+            background:rgba(15,15,15,0.92); backdrop-filter:blur(16px);
+            -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--border);
+        }
+        .header-inner {
+            max-width:640px; margin:0 auto; padding:12px 16px;
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .logo-area { display:flex; align-items:center; gap:10px; }
+        .logo-icon {
+            width:32px; height:32px; border-radius:8px;
+            background:linear-gradient(135deg,var(--pink),var(--accent2));
+            display:flex; align-items:center; justify-content:center;
+            font-size:14px; font-weight:700; color:#fff;
+        }
+        .logo-text h1 { font-size:15px; font-weight:700; color:var(--text); letter-spacing:-0.3px; }
+        .logo-text p { font-size:11px; color:var(--muted); margin-top:1px; }
+        .back-btn {
+            display:none; align-items:center; gap:5px;
+            padding:7px 12px; border-radius:8px; background:var(--card);
+            border:1px solid var(--border); color:var(--text2); font-size:13px;
+            cursor:pointer; transition:all 0.2s;
+        }
+        .back-btn:hover { border-color:var(--accent); color:var(--accent); }
+        .back-btn:active { transform:scale(0.96); }
+        .back-btn.show { display:flex; }
+
+        /* Main */
+        .main { max-width:640px; margin:0 auto; padding:16px 16px 100px; }
+
+        /* Page transitions */
+        .page { display:none; }
+        .page.active { display:block; animation:fadeIn 0.25s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        /* Stats row */
+        .stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px; }
+        .stat-card {
+            background:var(--card); border:1px solid var(--border);
+            border-radius:12px; padding:14px; text-align:center;
+        }
+        .stat-value { font-size:22px; font-weight:700; color:var(--accent); }
+        .stat-value.blue { color:var(--accent2); }
+        .stat-value.pink { color:var(--pink); }
+        .stat-label { font-size:11px; color:var(--muted); margin-top:4px; }
+
+        /* Status bar */
+        .status-bar {
+            display:flex; align-items:center; justify-content:space-between;
+            margin-bottom:16px; padding:0 2px;
+        }
+        .status-info { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+        .dot {
+            width:6px; height:6px; border-radius:50%; background:var(--accent);
+            animation:pulse 2s infinite;
+        }
+        .dot.error { background:var(--danger); }
+        .dot.syncing { background:var(--warning); animation:pulse 0.8s infinite; }
+        .auto-hint { font-size:11px; color:var(--dim); }
+
+        /* Video card */
+        .video-card {
+            background:var(--card); border:1px solid var(--border);
+            border-radius:12px; padding:14px; margin-bottom:12px;
+            display:flex; gap:14px; cursor:pointer; transition:all 0.15s;
+        }
+        .video-card:active { background:var(--card-hover); transform:scale(0.99); }
+        .video-cover {
+            width:120px; height:75px; border-radius:8px;
+            background:var(--border); overflow:hidden; flex-shrink:0;
+        }
+        .video-cover img { width:100%; height:100%; object-fit:cover; }
+        .video-meta { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; }
+        .video-title {
+            font-size:14px; font-weight:600; color:var(--text); line-height:1.4;
+            display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+        }
+        .video-stats-row {
+            display:flex; gap:12px; font-size:11px; color:var(--muted);
+        }
+        .video-stats-row span { display:flex; align-items:center; gap:3px; }
+        .video-bvid-tag {
+            font-size:10px; color:var(--accent2); background:rgba(62,166,255,0.1);
+            padding:2px 6px; border-radius:4px; align-self:flex-start;
+        }
+        .video-pending-tag {
+            font-size:10px; color:var(--warning); background:rgba(255,165,2,0.12);
+            padding:2px 6px; border-radius:4px; margin-left:6px; align-self:flex-start;
+        }
+        .video-done-tag {
+            font-size:10px; color:var(--accent); background:rgba(0,229,160,0.12);
+            padding:2px 6px; border-radius:4px; margin-left:6px; align-self:flex-start;
+        }
+        .video-tag-row { display:flex; flex-wrap:wrap; gap:0; align-items:center; }
+        .video-arrow { color:var(--muted); font-size:16px; align-self:center; }
+
+        /* Reply status badge */
+        .badge {
+            font-size:10px; padding:2px 7px; border-radius:10px;
+            font-weight:600; letter-spacing:0.3px; margin-left:8px;
+        }
+        .badge-replied { color:var(--accent); background:rgba(0,229,160,0.12); border:1px solid rgba(0,229,160,0.3); }
+        .badge-pending { color:var(--warning); background:rgba(255,165,2,0.10); border:1px solid rgba(255,165,2,0.3); }
+        .badge-self { color:var(--pink); background:rgba(251,114,153,0.12); border:1px solid rgba(251,114,153,0.3); }
+
+        /* Section header */
+        .section-header {
+            font-size:13px; font-weight:600; color:var(--text2);
+            margin:20px 0 12px; display:flex; align-items:center; gap:8px;
+        }
+        .section-header::after { content:''; flex:1; height:1px; background:var(--border); }
+
+        /* Filter */
+        .filter-bar {
+            display:flex; gap:6px; margin-bottom:16px;
+            overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+        }
+        .filter-bar::-webkit-scrollbar { display:none; }
+        .filter-chip {
+            padding:6px 14px; border-radius:20px; background:var(--card);
+            border:1px solid var(--border); color:var(--text2);
+            font-size:12px; font-weight:500; white-space:nowrap;
+            cursor:pointer; transition:all 0.2s; flex-shrink:0;
+        }
+        .filter-chip:hover { border-color:var(--accent); color:var(--accent); }
+        .filter-chip.active { background:var(--accent); border-color:var(--accent); color:#000; font-weight:600; }
+
+        /* Comment card */
+        .comment-card {
+            background:var(--card); border:1px solid var(--border);
+            border-radius:12px; padding:16px; margin-bottom:10px;
+            transition:all 0.15s;
+        }
+        .comment-card:active { background:var(--card-hover); }
+        .comment-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+        .avatar {
+            width:36px; height:36px; border-radius:50%;
+            border:2px solid var(--border); flex-shrink:0;
+            background:var(--border); overflow:hidden;
+        }
+        .avatar img { width:100%; height:100%; object-fit:cover; }
+        .avatar-fallback {
+            width:100%; height:100%; display:flex; align-items:center;
+            justify-content:center; font-size:14px; font-weight:600; color:var(--muted);
+        }
+        .user-info { flex:1; min-width:0; }
+        .username { font-size:13px; font-weight:600; color:var(--accent2); }
+        .comment-time { font-size:11px; color:var(--muted); margin-top:2px; }
+        .comment-body { font-size:14px; line-height:1.65; color:var(--text); word-break:break-word; }
+        .comment-footer {
+            display:flex; align-items:center; gap:16px; margin-top:12px;
+            padding-top:10px; border-top:1px solid var(--border);
+        }
+        .like-btn { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--muted); cursor:default; }
+        .like-btn svg { width:14px; height:14px; }
+        .reply-action {
+            display:flex; align-items:center; gap:4px; font-size:12px; color:var(--accent2);
+            cursor:pointer; padding:4px 10px; border-radius:6px;
+            background:rgba(62,166,255,0.08); transition:all 0.2s;
+        }
+        .reply-action:hover { background:rgba(62,166,255,0.15); }
+        .reply-action:active { transform:scale(0.96); }
+        .reply-action svg { width:14px; height:14px; }
+        .video-source {
+            font-size:11px; color:var(--muted); white-space:nowrap;
+            overflow:hidden; text-overflow:ellipsis; max-width:160px; margin-left:auto;
+        }
+
+        /* Reply card */
+        .reply-card {
+            margin-left:20px; margin-top:8px; margin-bottom:0;
+            padding:12px; border-radius:10px; background:rgba(255,255,255,0.02);
+            border:1px solid var(--border); border-left:2px solid var(--pink);
+        }
+        .reply-card .avatar { width:28px; height:28px; }
+        .reply-card .username { font-size:12px; }
+        .reply-card .comment-body { font-size:13px; }
+        .reply-to { font-size:11px; color:var(--muted); margin-bottom:6px; display:flex; align-items:center; gap:4px; }
+        .reply-to .arrow { color:var(--pink); }
+
+        /* Reply input bar */
+        .reply-bar {
+            position:fixed; bottom:0; left:0; right:0; z-index:150;
+            background:rgba(15,15,15,0.95); backdrop-filter:blur(16px);
+            -webkit-backdrop-filter:blur(16px); border-top:1px solid var(--border);
+            padding:10px 16px; display:none;
+        }
+        .reply-bar.show { display:block; }
+        .reply-bar-inner {
+            max-width:640px; margin:0 auto; display:flex; gap:10px; align-items:center;
+        }
+        .reply-input {
+            flex:1; background:var(--card); border:1px solid var(--border);
+            border-radius:10px; padding:10px 14px; color:var(--text);
+            font-size:14px; outline:none; resize:none; min-height:40px; max-height:100px;
+            font-family:inherit;
+        }
+        .reply-input:focus { border-color:var(--accent2); }
+        .reply-input::placeholder { color:var(--muted); }
+        .reply-send {
+            padding:10px 18px; border-radius:10px; background:var(--accent2);
+            color:#000; font-size:13px; font-weight:600; border:none;
+            cursor:pointer; transition:all 0.2s; white-space:nowrap;
+        }
+        .reply-send:hover { opacity:0.9; }
+        .reply-send:active { transform:scale(0.96); }
+        .reply-send:disabled { opacity:0.4; pointer-events:none; }
+        .reply-cancel {
+            padding:10px 12px; border-radius:10px; background:var(--card);
+            border:1px solid var(--border); color:var(--muted); font-size:13px;
+            cursor:pointer; transition:all 0.2s;
+        }
+        .reply-cancel:hover { border-color:var(--danger); color:var(--danger); }
+        .reply-hint { font-size:11px; color:var(--muted); margin-bottom:6px; }
+
+        /* Empty / Loading states */
+        .empty-state { text-align:center; padding:60px 20px; }
+        .empty-icon { font-size:48px; margin-bottom:16px; opacity:0.15; }
+        .empty-title { font-size:16px; font-weight:600; color:var(--text2); margin-bottom:6px; }
+        .empty-desc { font-size:13px; color:var(--muted); line-height:1.6; }
+
+        .skeleton-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+        .sk { background:linear-gradient(90deg,#1a1a1a 25%,#252525 50%,#1a1a1a 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:4px; }
+        @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+        /* Toast */
+        .toast {
+            position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+            background:var(--card); border:1px solid var(--border); border-radius:10px;
+            padding:10px 20px; font-size:13px; color:var(--text); z-index:200;
+            transition:transform 0.3s ease; pointer-events:none;
+            box-shadow:0 8px 32px rgba(0,0,0,0.4);
+        }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* Sync button */
+        .sync-btn {
+            display:flex; align-items:center; gap:5px; padding:7px 14px;
+            border-radius:8px; background:var(--card); border:1px solid var(--border);
+            color:var(--text2); font-size:12px; font-weight:500;
+            cursor:pointer; transition:all 0.2s;
+        }
+        .sync-btn:hover { border-color:var(--accent); color:var(--accent); }
+        .sync-btn:active { transform:scale(0.96); }
+        .sync-btn.loading { opacity:0.6; pointer-events:none; }
+        .sync-btn .spinner {
+            display:none; width:12px; height:12px;
+            border:2px solid var(--border); border-top-color:var(--accent);
+            border-radius:50%; animation:spin 0.6s linear infinite;
+        }
+        .sync-btn.loading .spinner { display:block; }
+        .sync-btn.loading .sync-icon { display:none; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+
+        @media (min-width:640px) { .main{padding:20px 20px 100px;} }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo-area" id="logoArea">
+                <div class="logo-icon">B</div>
+                <div class="logo-text">
+                    <h1 id="pageTitle">B站评论监控</h1>
+                    <p id="pageSubtitle">我的视频 · 评论管理</p>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+                <button class="back-btn" id="backBtn" onclick="goBack()">← 返回</button>
+                <button class="sync-btn" id="syncBtn" onclick="handleSync()">
+                    <div class="spinner"></div>
+                    <span class="sync-icon">⟳</span>
+                    <span>刷新</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- === Page 1: Video List (Landing) === -->
+        <div class="page active" id="pageVideos">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalVideos">-</div>
+                    <div class="stat-label">视频数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value blue" id="totalComments">-</div>
+                    <div class="stat-label">评论总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value pink" id="totalLikes">-</div>
+                    <div class="stat-label">点赞总数</div>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-info">
+                    <span class="dot" id="statusDot"></span>
+                    <span id="statusText">等待加载...</span>
+                </div>
+                <span class="auto-hint">每2小时自动抓取</span>
+            </div>
+
+            <div class="section-header">我的视频</div>
+            <div id="videoList">
+                <div class="skeleton-card" style="display:flex;gap:14px">
+                    <div class="sk" style="width:120px;height:75px;border-radius:8px"></div>
+                    <div style="flex:1"><div class="sk" style="width:80%;height:14px;margin-bottom:10px"></div><div class="sk" style="width:60%;height:12px;margin-bottom:10px"></div><div class="sk" style="width:40%;height:10px"></div></div>
+                </div>
+                <div class="skeleton-card" style="display:flex;gap:14px">
+                    <div class="sk" style="width:120px;height:75px;border-radius:8px"></div>
+                    <div style="flex:1"><div class="sk" style="width:70%;height:14px;margin-bottom:10px"></div><div class="sk" style="width:50%;height:12px;margin-bottom:10px"></div><div class="sk" style="width:30%;height:10px"></div></div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="emptyVideos" style="display:none">
+                <div class="empty-icon">🎬</div>
+                <div class="empty-title">暂无视频数据</div>
+                <div class="empty-desc">请检查 Cookie 中的 DedeUserID 是否正确<br>或在 app.py 中手动配置 VIDEO_LIST</div>
+            </div>
+        </div>
+
+        <!-- === Page 2: Comment Detail === -->
+        <div class="page" id="pageComments">
+            <div class="video-banner" id="videoBanner" style="display:none">
+                <div class="video-thumb" id="videoThumb"></div>
+                <div class="video-info">
+                    <div class="video-title-text" id="videoTitleText"></div>
+                    <div class="video-bvid" id="videoBvid"></div>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value" id="commentTotal">-</div>
+                    <div class="stat-label">评论总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value blue" id="commentMain">-</div>
+                    <div class="stat-label">主评论</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value pink" id="commentReply">-</div>
+                    <div class="stat-label">回复</div>
+                </div>
+            </div>
+
+            <div class="filter-bar" id="filterBar" style="display:none">
+                <div class="filter-chip active" onclick="setFilter('all',this)">全部</div>
+                <div class="filter-chip" onclick="setFilter('pending',this)">未回复</div>
+                <div class="filter-chip" onclick="setFilter('main',this)">主评论</div>
+                <div class="filter-chip" onclick="setFilter('reply',this)">回复</div>
+            </div>
+
+            <div id="commentsContainer"></div>
+
+            <div class="empty-state" id="emptyComments" style="display:none">
+                <div class="empty-icon">💬</div>
+                <div class="empty-title">暂无评论</div>
+                <div class="empty-desc">这个视频还没有人评论</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reply bar -->
+    <div class="reply-bar" id="replyBar">
+        <div class="reply-bar-inner">
+            <button class="reply-cancel" onclick="cancelReply()">取消</button>
+            <textarea class="reply-input" id="replyInput" placeholder="输入回复内容..." rows="1"
+                      oninput="autoGrow(this)" onkeydown="handleReplyKey(event)"></textarea>
+            <button class="reply-send" id="replySendBtn" onclick="sendReply()" disabled>发送</button>
+        </div>
+        <div class="reply-hint" id="replyHint"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============ State ============
+        let currentPage = 'videos';
+        let currentBvid = null;
+        let allComments = [];
+        let currentFilter = 'all';
+        let isLoading = false;
+        let replyTarget = null; // {oid, rpid, username}
+
+        // ============ Helpers ============
+        function esc(text) {
+            if (!text) return '';
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        function showToast(msg, dur = 2000) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), dur);
+        }
+
+        function setStatus(state, text) {
+            const dot = document.getElementById('statusDot');
+            const label = document.getElementById('statusText');
+            if (state === 'online') dot.className = 'dot';
+            else if (state === 'error') dot.className = 'dot error';
+            else if (state === 'syncing') dot.className = 'dot syncing';
+            label.textContent = text;
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
+            document.getElementById('backBtn').classList.toggle('show', page !== 'videos');
+            currentPage = page;
+        }
+
+        function autoGrow(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+            document.getElementById('replySendBtn').disabled = !el.value.trim();
+        }
+
+        // ============ Video List Page ============
+        async function loadVideos() {
+            if (isLoading) return;
+            isLoading = true;
+            const btn = document.getElementById('syncBtn');
+            btn.classList.add('loading');
+            setStatus('syncing', '正在加载视频...');
+
+            try {
+                const resp = await fetch('/api/videos');
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                const videos = data.videos || [];
+
+                document.getElementById('totalVideos').textContent = videos.length;
+                let totalC = 0, totalL = 0;
+                videos.forEach(v => { totalC += v.comment_count || 0; totalL += v.like_count || 0; });
+                document.getElementById('totalComments').textContent = totalC;
+                document.getElementById('totalLikes').textContent = totalL;
+
+                renderVideoList(videos);
+                setStatus('online', '已加载 ' + videos.length + ' 个视频');
+            } catch (e) {
+                console.error('Load videos error:', e);
+                setStatus('error', '加载失败，请检查服务');
+                showToast('加载失败');
+            } finally {
+                isLoading = false;
+                btn.classList.remove('loading');
+            }
+        }
+
+        function renderVideoList(videos) {
+            const container = document.getElementById('videoList');
+            const empty = document.getElementById('emptyVideos');
+
+            if (!videos.length) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            container.innerHTML = videos.map(v => {
+                const pending = v.cached_pending || 0;
+                const cachedMain = v.cached_main || 0;
+                let pendingTag = '';
+                if (cachedMain > 0 && pending > 0) {
+                    pendingTag = `<span class="video-pending-tag">待回复 ${pending}</span>`;
+                } else if (cachedMain > 0 && pending === 0) {
+                    pendingTag = `<span class="video-done-tag">全部已回复</span>`;
+                }
+                return `
+                <div class="video-card" onclick="openVideo('${esc(v.bvid)}','${esc(v.title)}','${esc(v.cover || '')}')">
+                    <div class="video-cover">
+                        ${v.cover
+                            ? `<img src="${esc(v.cover)}@240w_150h_1c.webp" onerror="this.parentElement.innerHTML='🎬'" alt="">`
+                            : '🎬'
+                        }
+                    </div>
+                    <div class="video-meta">
+                        <div class="video-title">${esc(v.title)}</div>
+                        <div class="video-stats-row">
+                            <span>▶ ${formatNum(v.play)}</span>
+                            <span>💬 ${v.comment_count || 0}</span>
+                            <span>👍 ${v.like_count || 0}</span>
+                        </div>
+                        <div class="video-tag-row">
+                            <span class="video-bvid-tag">${esc(v.bvid)}</span>
+                            ${pendingTag}
+                        </div>
+                    </div>
+                    <div class="video-arrow">›</div>
+                </div>`;
+            }).join('');
+        }
+
+        function formatNum(n) {
+            if (!n) return '0';
+            if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+            return n.toString();
+        }
+
+        // ============ Comments Page ============
+        async function openVideo(bvid, title, cover) {
+            currentBvid = bvid;
+            currentFilter = 'all';
+
+            document.getElementById('pageTitle').textContent = title;
+            document.getElementById('pageSubtitle').textContent = '评论详情';
+            document.getElementById('videoTitleText').textContent = title;
+            document.getElementById('videoBvid').textContent = bvid;
+            const thumb = document.getElementById('videoThumb');
+            if (cover) {
+                thumb.innerHTML = `<img src="${esc(cover)}@160w_100h_1c.webp" onerror="this.parentElement.innerHTML='🎬'" alt="">`;
+            } else {
+                thumb.innerHTML = '🎬';
+            }
+            document.getElementById('videoBanner').style.display = 'flex';
+
+            // Reset filter chips
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            document.querySelector('.filter-chip').classList.add('active');
+
+            showPage('comments');
+            await loadComments();
+        }
+
+        async function loadComments() {
+            if (!currentBvid) return;
+            if (isLoading) return;
+            isLoading = true;
+            const btn = document.getElementById('syncBtn');
+            btn.classList.add('loading');
+
+            const container = document.getElementById('commentsContainer');
+            container.innerHTML = `
+                <div class="skeleton-card" style="padding:16px">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                        <div class="sk" style="width:36px;height:36px;border-radius:50%"></div>
+                        <div><div class="sk" style="width:80px;height:12px;margin-bottom:6px"></div><div class="sk" style="width:50px;height:10px"></div></div>
+                    </div>
+                    <div class="sk" style="width:100%;height:14px;margin-bottom:8px"></div>
+                    <div class="sk" style="width:70%;height:14px"></div>
+                </div>`;
+
+            try {
+                const resp = await fetch('/api/comments/' + currentBvid);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                const comments = data.comments || [];
+                allComments = comments;
+
+                const main = comments.filter(c => !c.is_sub).length;
+                const reply = comments.filter(c => c.is_sub).length;
+                document.getElementById('commentTotal').textContent = comments.length;
+                document.getElementById('commentMain').textContent = main;
+                document.getElementById('commentReply').textContent = reply;
+                document.getElementById('filterBar').style.display = comments.length ? 'flex' : 'none';
+
+                renderComments(comments);
+            } catch (e) {
+                console.error('Load comments error:', e);
+                container.innerHTML = '';
+                showToast('评论加载失败');
+            } finally {
+                isLoading = false;
+                btn.classList.remove('loading');
+            }
+        }
+
+        function setFilter(filter, el) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            renderComments(allComments);
+        }
+
+        function renderComments(comments) {
+            const container = document.getElementById('commentsContainer');
+            const empty = document.getElementById('emptyComments');
+
+            let filtered = comments;
+            if (currentFilter === 'main') filtered = comments.filter(c => !c.is_sub);
+            else if (currentFilter === 'reply') filtered = comments.filter(c => c.is_sub);
+            else if (currentFilter === 'pending') filtered = comments.filter(c => !c.is_sub && !c.self_replied && !c.is_self);
+
+            if (!filtered.length) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                if (comments.length > 0) {
+                    empty.querySelector('.empty-title').textContent = '当前筛选无结果';
+                    empty.querySelector('.empty-desc').textContent = '试试切换其他筛选条件';
+                } else {
+                    empty.querySelector('.empty-title').textContent = '暂无评论';
+                    empty.querySelector('.empty-desc').textContent = '这个视频还没有人评论';
+                }
+                return;
+            }
+            empty.style.display = 'none';
+
+            const mainComments = [];
+            const repliesByParent = {};
+            filtered.forEach(c => {
+                if (c.is_sub) {
+                    const pid = c.parent_id;
+                    if (!repliesByParent[pid]) repliesByParent[pid] = [];
+                    repliesByParent[pid].push(c);
+                } else {
+                    mainComments.push(c);
+                }
+            });
+
+            if (currentFilter === 'reply') {
+                container.innerHTML = filtered.map((c, i) => renderSingleComment(c, i, true)).join('');
+                return;
+            }
+
+            let html = '';
+            let idx = 0;
+            mainComments.forEach(c => {
+                html += renderSingleComment(c, idx, false);
+                idx++;
+                (repliesByParent[c.id] || []).forEach(r => {
+                    html += renderReplyCard(r, idx, c.username);
+                    idx++;
+                });
+            });
+            container.innerHTML = html;
+        }
+
+        function avatarHtml(c) {
+            return c.avatar
+                ? `<div class="avatar"><img src="${esc(c.avatar)}" onerror="this.parentElement.innerHTML='<div class=\\'avatar-fallback\\'>${esc((c.username||'U')[0])}</div>'"></div>`
+                : `<div class="avatar"><div class="avatar-fallback">${esc((c.username||'U')[0])}</div></div>`;
+        }
+
+        function heartSvg() {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        }
+
+        function replySvg() {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+        }
+
+        function renderSingleComment(c, idx, isFlatReply) {
+            const replyTo = isFlatReply && c.parent_username
+                ? `<div class="reply-to"><span class="arrow">↩</span> 回复 <strong style="color:var(--accent2)">${esc(c.parent_username)}</strong></div>`
+                : '';
+
+            let statusBadge = '';
+            if (c.is_self) {
+                statusBadge = '<span class="badge badge-self">我的回复</span>';
+            } else if (!c.is_sub) {
+                statusBadge = c.self_replied
+                    ? '<span class="badge badge-replied">✓ 已回复</span>'
+                    : '<span class="badge badge-pending">待回复</span>';
+            }
+
+            return `
+            <div class="comment-card" style="animation:fadeIn 0.3s ease ${idx*30}ms both">
+                <div class="comment-header">
+                    ${avatarHtml(c)}
+                    <div class="user-info">
+                        <div class="username">${esc(c.username)}${statusBadge}</div>
+                        <div class="comment-time">${esc(c.time_text)}</div>
+                    </div>
+                </div>
+                ${replyTo}
+                <div class="comment-body">${esc(c.content)}</div>
+                <div class="comment-footer">
+                    <div class="like-btn">${heartSvg()} ${c.like||0}</div>
+                    <div class="reply-action" onclick="startReply(${c.id}, '${esc(c.username)}', ${c.id})">${replySvg()} 回复</div>
+                    <div class="video-source" title="${esc(c.video_title||'')}">${esc(c.video_title||'')}</div>
+                </div>
+            </div>`;
+        }
+
+        function renderReplyCard(c, idx, parentName) {
+            return `
+            <div class="reply-card" style="animation:fadeIn 0.3s ease ${idx*30}ms both">
+                <div class="reply-to"><span class="arrow">↩</span> 回复 <strong style="color:var(--accent2)">${esc(c.parent_username||parentName)}</strong></div>
+                <div class="comment-header">
+                    ${avatarHtml(c)}
+                    <div class="user-info">
+                        <div class="username">${esc(c.username)}</div>
+                        <div class="comment-time">${esc(c.time_text)}</div>
+                    </div>
+                </div>
+                <div class="comment-body">${esc(c.content)}</div>
+                <div class="comment-footer">
+                    <div class="like-btn">${heartSvg()} ${c.like||0}</div>
+                    <div class="reply-action" onclick="startReply(${c.parent_id}, '${esc(c.username)}', ${c.id})">${replySvg()} 回复</div>
+                </div>
+            </div>`;
+        }
+
+        // ============ Reply ============
+        function startReply(oid, username, rpid) {
+            replyTarget = { oid: oid, rpid: rpid, username: username };
+            const bar = document.getElementById('replyBar');
+            const input = document.getElementById('replyInput');
+            bar.classList.add('show');
+            document.getElementById('replyHint').textContent = '回复 ' + username;
+            input.value = '';
+            input.placeholder = '回复 ' + username + '...';
+            document.getElementById('replySendBtn').disabled = true;
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function cancelReply() {
+            replyTarget = null;
+            document.getElementById('replyBar').classList.remove('show');
+            document.getElementById('replyInput').value = '';
+            document.getElementById('replySendBtn').disabled = true;
+        }
+
+        function handleReplyKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendReply();
+            }
+        }
+
+        async function sendReply() {
+            if (!replyTarget) return;
+            const input = document.getElementById('replyInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const sendBtn = document.getElementById('replySendBtn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = '发送中...';
+            input.disabled = true;
+
+            try {
+                const resp = await fetch('/api/reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        oid: replyTarget.oid,
+                        rpid: replyTarget.rpid,
+                        message: message,
+                        bvid: currentBvid,
+                    }),
+                });
+                const data = await resp.json();
+
+                if (data.code === 0) {
+                    showToast('回复成功！');
+                    cancelReply();
+                    // Reload comments
+                    setTimeout(() => loadComments(), 500);
+                } else {
+                    showToast('回复失败: ' + (data.message || '未知错误'));
+                }
+            } catch (e) {
+                console.error('Reply error:', e);
+                showToast('发送失败，请重试');
+            } finally {
+                sendBtn.textContent = '发送';
+                input.disabled = false;
+                if (input.value.trim()) sendBtn.disabled = false;
+            }
+        }
+
+        // ============ Navigation ============
+        function goBack() {
+            cancelReply();
+            currentBvid = null;
+            allComments = [];
+            document.getElementById('pageTitle').textContent = 'B站评论监控';
+            document.getElementById('pageSubtitle').textContent = '我的视频 · 评论管理';
+            showPage('videos');
+        }
+
+        // ============ Sync ============
+        async function handleSync() {
+            if (isLoading) return;
+            const btn = document.getElementById('syncBtn');
+            btn.classList.add('loading');
+            isLoading = true;
+
+            if (currentPage === 'videos') {
+                showToast('正在刷新全部视频...');
+                try { await fetch('/api/refresh', { method: 'POST' }); } catch(e) {}
+                await new Promise(r => setTimeout(r, 500));
+                isLoading = false;
+                btn.classList.remove('loading');
+                await loadVideos();
+            } else {
+                showToast('正在刷新当前视频评论...');
+                try { await fetch('/api/refresh?bvid=' + encodeURIComponent(currentBvid), { method: 'POST' }); } catch(e) {}
+                await new Promise(r => setTimeout(r, 300));
+                isLoading = false;
+                btn.classList.remove('loading');
+                await loadComments();
+            }
+        }
+
+        // ============ Init ============
+        // Disable SW for clean testing
+        // if ('serviceWorker' in navigator) {
+        //     navigator.serviceWorker.register('/sw.js').catch(() => {});
+        // }
+
+        // Unregister any existing service workers
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(regs => {
+                regs.forEach(r => r.unregister());
+            });
+        }
+
+        loadVideos();
+        setInterval(() => {
+            if (currentPage === 'videos') loadVideos();
+            else if (currentBvid) loadComments();
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
