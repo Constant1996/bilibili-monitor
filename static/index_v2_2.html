@@ -1,16 +1,4 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1a1a1a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="B站评论监控">
-    <link rel="manifest" href="/manifest_v2_2.json">
-    <title>B站评论监控</title>
-    <style>
+<!DOCTYPE html> <html lang="zh-CN"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"> <meta name="theme-color" content="#1a1a1a"> <meta name="apple-mobile-web-app-capable" content="yes"> <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> <meta name="apple-mobile-web-app-title" content="BiliPulse"> <link rel="manifest" href="/manifest_v2_2.json"> <title>BiliPulse</title> <style>
         :root {
             --bg: #0f0f0f;
             --bg2: #161616;
@@ -391,10 +379,10 @@
     <header class="header">
         <div class="header-inner">
             <div class="logo-area" id="logoArea">
-                <div class="logo-icon">B</div>
+                <div class="logo-icon">P</div>
                 <div class="logo-text">
-                    <h1 id="pageTitle">B站评论监控</h1>
-                    <p id="pageSubtitle">我的视频 · 评论管理</p>
+                    <h1 id="pageTitle">BiliPulse</h1>
+                    <p id="pageSubtitle">Pulse · 视频与评论</p>
                 </div>
             </div>
             <div style="display:flex;gap:8px;align-items:center">
@@ -664,7 +652,7 @@
             currentBvid = bvid;
             currentFilter = 'all';
             document.getElementById('pageTitle').textContent = title;
-            document.getElementById('pageSubtitle').textContent = '评论详情';
+            document.getElementById('pageSubtitle').textContent = 'Pulse · 评论详情';
             document.getElementById('videoTitleText').textContent = title;
             document.getElementById('videoBvid').textContent = bvid;
             const thumb = document.getElementById('videoThumb');
@@ -822,8 +810,8 @@
         function goBack() {
             cancelReply();
             currentBvid = null; allComments = [];
-            document.getElementById('pageTitle').textContent = 'B站评论监控';
-            document.getElementById('pageSubtitle').textContent = '我的视频 · 评论管理';
+            document.getElementById('pageTitle').textContent = 'BiliPulse';
+            document.getElementById('pageSubtitle').textContent = 'Pulse · 视频与评论';
             showPage('videos', 'back');
         }
 

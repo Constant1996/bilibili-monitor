@@ -1,7 +1,7 @@
 {
-    "name": "B站评论监控",
-    "short_name": "BiliMonitor",
-    "description": "B站评论监控与回复 Web App v2.2",
+    "name": "BiliPulse",
+    "short_name": "BiliPulse",
+    "description": "BiliPulse - Web App v2.2",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#0f0f0f",

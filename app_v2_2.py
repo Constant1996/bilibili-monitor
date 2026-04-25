@@ -1,5 +1,5 @@
 """
-B站评论监控 Web App v2.2 - 后端服务
+BiliPulse Web App v2.2 - 后端服务
 功能：视频列表 + 多页评论抓取 + 已回复标记 + 评论回复 + 最新评论聚合
 """
 
@@ -364,7 +364,7 @@ async def lifespan(app):
 
 # ============ FastAPI ============
 
-app = FastAPI(title="B站评论监控", version="2.2.0", lifespan=lifespan)
+app = FastAPI(title="BiliPulse", version="2.2.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
