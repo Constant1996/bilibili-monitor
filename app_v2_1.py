@@ -461,17 +461,17 @@ async def manual_refresh(bvid: str = None):
 
 @app.get("/")
 async def index():
-    return FileResponse("static/index.html")
+    return FileResponse("static/index_v2_1.html")
 
 
 @app.get("/manifest.json")
 async def manifest():
-    return FileResponse("static/manifest.json", media_type="application/json")
+    return FileResponse("static/manifest_v2_1.json", media_type="application/json")
 
 
 @app.get("/sw.js")
 async def service_worker():
-    return FileResponse("static/sw.js", media_type="application/javascript")
+    return FileResponse("static/sw_v2_1.js", media_type="application/javascript")
 
 
 if __name__ == "__main__":
