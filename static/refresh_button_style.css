@@ -1,0 +1,211 @@
+/* BiliPulse 刷新按钮样式 */
+.bilipulse-refresh-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.bilipulse-refresh-btn:hover {
+  background: rgba(251, 114, 153, 0.1);
+  box-shadow: 0 0 8px rgba(251, 114, 153, 0.2), 0 0 16px rgba(62, 166, 255, 0.15);
+}
+
+.bilipulse-refresh-btn:active {
+  transform: scale(0.95);
+}
+
+/* 图标基础样式 */
+.bilipulse-refresh-icon {
+  width: 24px;
+  height: 24px;
+  transition: all 0.3s ease;
+}
+
+/* 默认状态 - 微光呼吸动画 */
+.bilipulse-refresh-icon .refresh-bg-ring {
+  animation: ringPulse 3s ease-in-out infinite;
+}
+
+.bilipulse-refresh-icon .refresh-arc-1,
+.bilipulse-refresh-icon .refresh-arc-2 {
+  animation: arcFlow 4s linear infinite;
+}
+
+.bilipulse-refresh-icon .refresh-particle-1,
+.bilipulse-refresh-icon .refresh-particle-2,
+.bilipulse-refresh-icon .refresh-particle-3 {
+  animation: particleFloat 3s ease-in-out infinite;
+}
+
+.bilipulse-refresh-icon .refresh-particle-2 {
+  animation-delay: 0.5s;
+}
+
+.bilipulse-refresh-icon .refresh-particle-3 {
+  animation-delay: 1s;
+}
+
+.bilipulse-refresh-icon .refresh-wave-1,
+.bilipulse-refresh-icon .refresh-wave-2 {
+  animation: wavePulse 2s ease-in-out infinite;
+}
+
+.bilipulse-refresh-icon .refresh-wave-2 {
+  animation-delay: 0.5s;
+}
+
+/* Hover状态 - 流动加速 */
+.bilipulse-refresh-btn:hover .refresh-arc-1,
+.bilipulse-refresh-btn:hover .refresh-arc-2 {
+  animation-duration: 1.5s;
+  stroke-width: 1.8;
+}
+
+.bilipulse-refresh-btn:hover .refresh-particle-1,
+.bilipulse-refresh-btn:hover .refresh-particle-2,
+.bilipulse-refresh-btn:hover .refresh-particle-3 {
+  animation-duration: 1s;
+  filter: url(#glow);
+}
+
+.bilipulse-refresh-btn:hover .refresh-wave-1,
+.bilipulse-refresh-btn:hover .refresh-wave-2 {
+  animation-duration: 0.8s;
+}
+
+/* Loading状态 - 波形扫描动画 */
+.bilipulse-refresh-btn.loading .refresh-bg-ring {
+  animation: loadingRing 1.5s linear infinite;
+  opacity: 0.5;
+}
+
+.bilipulse-refresh-btn.loading .refresh-arc-1 {
+  animation: loadingArc1 1.5s ease-out infinite;
+  stroke-dasharray: 20 100;
+  stroke-dashoffset: 0;
+}
+
+.bilipulse-refresh-btn.loading .refresh-arc-2 {
+  animation: loadingArc2 1.5s ease-out infinite;
+  stroke-dasharray: 20 100;
+  stroke-dashoffset: 0;
+  animation-delay: 0.2s;
+}
+
+.bilipulse-refresh-btn.loading .refresh-particle-1 {
+  animation: loadingParticle1 1.5s linear infinite;
+}
+
+.bilipulse-refresh-btn.loading .refresh-particle-2 {
+  animation: loadingParticle2 1.5s linear infinite;
+}
+
+.bilipulse-refresh-btn.loading .refresh-particle-3 {
+  animation: loadingParticle3 1.5s linear infinite;
+}
+
+.bilipulse-refresh-btn.loading .refresh-wave-1,
+.bilipulse-refresh-btn.loading .refresh-wave-2 {
+  animation: loadingWave 0.8s ease-in-out infinite;
+}
+
+/* 动画关键帧 */
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.3; stroke-width: 1.5; }
+  50% { opacity: 0.5; stroke-width: 1.8; }
+}
+
+@keyframes arcFlow {
+  0% { stroke-dasharray: 10 100; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 30 80; stroke-dashoffset: 30; }
+  100% { stroke-dasharray: 10 100; stroke-dashoffset: 100; }
+}
+
+@keyframes particleFloat {
+  0%, 100% { opacity: 0.6; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes wavePulse {
+  0%, 100% { opacity: 0.7; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(1px); }
+}
+
+@keyframes loadingRing {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes loadingArc1 {
+  0% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -120; opacity: 0; }
+}
+
+@keyframes loadingArc2 {
+  0% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -120; opacity: 0; }
+}
+
+@keyframes loadingParticle1 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-15px, 0) scale(0); opacity: 0; }
+}
+
+@keyframes loadingParticle2 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-10px, 8px) scale(0); opacity: 0; }
+}
+
+@keyframes loadingParticle3 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-5px, 15px) scale(0); opacity: 0; }
+}
+
+@keyframes loadingWave {
+  0%, 100% { transform: scaleX(1); opacity: 0.7; }
+  50% { transform: scaleX(1.2); opacity: 1; }
+}
+
+/* 点击涟漪效果 */
+.bilipulse-refresh-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fb7299, #3ea6ff);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: all 0.5s ease;
+}
+
+.bilipulse-refresh-btn:active::after {
+  width: 40px;
+  height: 40px;
+  opacity: 0.3;
+}
+
+/* 无障碍支持 */
+.bilipulse-refresh-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .bilipulse-refresh-btn:hover {
+    background: rgba(251, 114, 153, 0.15);
+  }
+}

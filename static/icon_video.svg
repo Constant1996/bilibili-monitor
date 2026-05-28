@@ -1,0 +1,22 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="videoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff8fb4" />
+      <stop offset="100%" stop-color="#fb7299" />
+    </linearGradient>
+    <filter id="videoGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- 小电视本体 -->
+  <path d="M8 6.5C7.17157 6.5 6.5 7.17157 6.5 8V16C6.5 16.8284 7.17157 17.5 8 17.5H16C16.8284 17.5 17.5 16.8284 17.5 16V8C17.5 7.17157 16.8284 6.5 16 6.5H8Z" stroke="url(#videoGradient)" stroke-width="1.8" fill="rgba(251, 114, 153, 0.15)" filter="url(#videoGlow)" />
+  <!-- 播放按钮 -->
+  <path d="M15.5 12L10.5 9V15L15.5 12Z" fill="url(#videoGradient)" />
+  <!-- 小电视天线 -->
+  <path d="M7 5L5.5 3.5" stroke="url(#videoGradient)" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M17 5L18.5 3.5" stroke="url(#videoGradient)" stroke-width="1.5" stroke-linecap="round" />
+  <!-- 可爱表情 -->
+  <circle cx="10" cy="10" r="0.8" fill="url(#videoGradient)" />
+  <circle cx="14" cy="10" r="0.8" fill="url(#videoGradient)" />
+</svg>

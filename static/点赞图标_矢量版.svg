@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- 纯矢量B站风格点赞图标 1:1复刻参考图 无限放大不失真 -->
+    <defs>
+        <linearGradient id="likeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#39FFB3" />
+            <stop offset="100%" stop-color="#00E8A0" />
+        </linearGradient>
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="1.5" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+    </defs>
+
+    <!-- 完全匹配参考图的标准点赞造型 -->
+    <path d="M7 11V21H17V11H7ZM12 3L13.41 4.41L10.83 7H20V9H9.17L13.41 13.59L12 15L5 8L12 1Z"
+          fill="rgba(0, 232, 160, 0.3)"
+          stroke="url(#likeGradient)"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          filter="url(#glow)" />
+</svg>

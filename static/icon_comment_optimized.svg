@@ -1,0 +1,21 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="commentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6bc0ff" />
+      <stop offset="100%" stop-color="#3ea6ff" />
+    </linearGradient>
+    <filter id="commentGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- B站风格圆润气泡 -->
+  <path d="M7 4.5C5.61929 4.5 4.5 5.61929 4.5 7V15C4.5 16.3807 5.61929 17.5 7 17.5H12.5L16 20.5V17.5H17C18.3807 17.5 19.5 16.3807 19.5 15V7C19.5 5.61929 18.3807 4.5 17 4.5H7Z" stroke="url(#commentGradient)" stroke-width="1.8" fill="rgba(62, 166, 255, 0.15)" filter="url(#commentGlow)" rx="2.5" />
+  <!-- 活泼的波浪形文本线条 -->
+  <path d="M8 9H16" stroke="url(#commentGradient)" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M8 13H13" stroke="url(#commentGradient)" stroke-width="1.8" stroke-linecap="round" />
+  <!-- 可爱的气泡高光 -->
+  <circle cx="17" cy="7.5" r="1" fill="rgba(107, 192, 255, 0.6)" />
+  <!-- 小表情点缀 -->
+  <path d="M10.5 15.5L11.5 16L12.5 15.5" stroke="url(#commentGradient)" stroke-width="1.2" stroke-linecap="round" fill="none" />
+</svg>

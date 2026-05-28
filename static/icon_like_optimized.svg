@@ -1,0 +1,19 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="likeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#33ffc2" />
+      <stop offset="100%" stop-color="#00e8a0" />
+    </linearGradient>
+    <filter id="likeGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- Q版圆润大拇指 -->
+  <path d="M15.5 6.5C14.838 6.5 14.202 6.7628 13.75 7.2052C13.298 6.7628 12.662 6.5 12 6.5C10.6193 6.5 9.5 7.61929 9.5 9V10H7C6.17157 10 5.5 10.6716 5.5 11.5V17.5C5.5 18.3284 6.17157 19 7 19H15.673C16.331 19 16.928 18.629 17.228 18.032L19.228 14.032C19.418 13.657 19.5 13.246 19.5 12.833V11.5C19.5 8.73858 17.2614 6.5 14.5 6.5H15.5Z" stroke="url(#likeGradient)" stroke-width="1.8" fill="rgba(0, 232, 160, 0.15)" filter="url(#likeGlow)" rx="2" />
+  <!-- 可爱的爱心点缀 -->
+  <path d="M15.5 9C15.5 8.44772 15.0523 8 14.5 8C13.9477 8 13.5 8.44772 13.5 9C13.5 9.55228 13.9477 10 14.5 10C15.0523 10 15.5 9.55228 15.5 9Z" fill="rgba(51, 255, 194, 0.6)" />
+  <!-- 圆润的指节轮廓 -->
+  <path d="M7 12.5H9.5" stroke="url(#likeGradient)" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M7 15.5H9.5" stroke="url(#likeGradient)" stroke-width="1.5" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiliPulse 刷新按钮测试</title>
+    <link rel="stylesheet" href="refresh_button_style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        .demo-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+        .demo-title {
+            margin-bottom: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .button-group {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+        }
+        .button-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+        .info {
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.6;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>BiliPulse 刷新按钮设计</h1>
+
+        <div class="demo-section">
+            <div class="demo-title">交互效果演示</div>
+            <div class="button-group">
+                <div class="button-wrapper">
+                    <button class="bilipulse-refresh-container" onclick="toggleLoading(this)">
+                        <img src="bilipulse_refresh_button.svg" alt="刷新" class="bilipulse-refresh-icon">
+                    </button>
+                    <span class="label">默认状态（点击测试）</span>
+                </div>
+                <div class="button-wrapper">
+                    <button class="bilipulse-refresh-container loading">
+                        <img src="bilipulse_refresh_button.svg" alt="加载中" class="bilipulse-refresh-icon">
+                    </button>
+                    <span class="label">加载状态</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <div class="demo-title">使用方法</div>
+            <div class="code-block">
+&lt;!-- 引入CSS --&gt;<br>
+&lt;link rel="stylesheet" href="static/refresh_button_style.css"&gt;<br>
+<br>
+&lt;!-- HTML代码 --&gt;<br>
+&lt;button class="bilipulse-refresh-container" onclick="refreshData()"&gt;<br>
+&nbsp;&nbsp;&lt;img src="static/bilipulse_refresh_button.svg" alt="刷新" class="bilipulse-refresh-icon"&gt;<br>
+&lt;/button&gt;<br>
+<br>
+&lt;!-- JavaScript控制加载状态 --&gt;<br>
+&lt;script&gt;<br>
+function refreshData() {<br>
+&nbsp;&nbsp;const button = document.querySelector('.bilipulse-refresh-container');<br>
+&nbsp;&nbsp;button.classList.add('loading');<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;// 执行刷新操作...<br>
+&nbsp;&nbsp;setTimeout(() =&gt; {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;button.classList.remove('loading');<br>
+&nbsp;&nbsp;}, 2000);<br>
+}<br>
+&lt;/script&gt;
+            </div>
+        </div>
+
+        <div class="info">
+            设计亮点：未来科技感赛博朋克风格 | B站粉蓝渐变配色 | 多重粒子动效 | 支持hover/loading交互<br>
+            尺寸：24x24px SVG纯矢量 | 无外部资源依赖 | 适配暗色模式 | 无障碍支持
+        </div>
+    </div>
+
+    <script>
+        function toggleLoading(button) {
+            button.classList.toggle('loading');
+            setTimeout(() => {
+                button.classList.remove('loading');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

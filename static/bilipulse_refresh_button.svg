@@ -1,0 +1,34 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="bilipulse-refresh-icon">
+  <!-- 渐变定义 -->
+  <defs>
+    <linearGradient id="refreshGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7299" />
+      <stop offset="100%" stop-color="#3ea6ff" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- 背景能量环 -->
+  <path d="M12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C16.9706 21 21 16.9706 21 12"
+        stroke="url(#refreshGradient)" stroke-width="1.5" stroke-linecap="round" opacity="0.3" class="refresh-bg-ring" />
+
+  <!-- 流动弧线组 -->
+  <path d="M21 12C21 7.02944 16.9706 3 12 3"
+        stroke="url(#refreshGradient)" stroke-width="1.5" stroke-linecap="round" class="refresh-arc-1" />
+  <path d="M12 21C16.9706 21 21 16.9706 21 12"
+        stroke="url(#refreshGradient)" stroke-width="1.5" stroke-linecap="round" class="refresh-arc-2" />
+
+  <!-- 粒子轨迹 -->
+  <circle cx="18.5" cy="7.5" r="1.2" fill="url(#refreshGradient)" class="refresh-particle-1" />
+  <circle cx="19.5" cy="12" r="1" fill="url(#refreshGradient)" class="refresh-particle-2" />
+  <circle cx="18.5" cy="16.5" r="0.8" fill="url(#refreshGradient)" class="refresh-particle-3" />
+
+  <!-- 中心波形 -->
+  <path d="M8.5 10L10.5 12L8.5 14"
+        stroke="url(#refreshGradient)" stroke-width="1.5" stroke-linecap="round" class="refresh-wave-1" />
+  <path d="M12 8.5L15.5 12L12 15.5"
+        stroke="url(#refreshGradient)" stroke-width="1.5" stroke-linecap="round" class="refresh-wave-2" />
+</svg>

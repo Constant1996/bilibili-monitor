@@ -7,8 +7,19 @@ comments_cache.json
 __pycache__/
 *.pyc
 
+# 日志
+*.log
+
 # 系统
 .DS_Store
 
 # IDE / Claude
 .claude/
+
+# 临时生成/大体积文件
+icons_response.json
+点赞图标.png
+评论管理标签优化图.png
+手机端页面.jpg
+刷新按钮.png
+*.pyc

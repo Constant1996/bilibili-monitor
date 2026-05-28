@@ -1,0 +1,20 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="likeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#33ffc2" />
+      <stop offset="100%" stop-color="#00e8a0" />
+    </linearGradient>
+    <filter id="likeGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- 点赞手势 -->
+  <path d="M15.5 6.5C14.838 6.5 14.202 6.7628 13.75 7.2052C13.298 6.7628 12.662 6.5 12 6.5C10.6193 6.5 9.5 7.61929 9.5 9V10H7C6.17157 10 5.5 10.6716 5.5 11.5V17.5C5.5 18.3284 6.17157 19 7 19H15.673C16.331 19 16.928 18.629 17.228 18.032L19.228 14.032C19.418 13.657 19.5 13.246 19.5 12.833V11.5C19.5 8.73858 17.2614 6.5 14.5 6.5H15.5Z" stroke="url(#likeGradient)" stroke-width="1.8" fill="rgba(0, 232, 160, 0.15)" filter="url(#likeGlow)" />
+  <!-- 小星星装饰 -->
+  <path d="M17.5 6L17.8 6.6L18.5 6.8L18 7.3L18.1 8L17.5 7.7L16.9 8L17 7.3L16.5 6.8L17.2 6.6Z" fill="url(#likeGradient)" opacity="0.8" />
+  <!-- 可爱表情在大拇指上 -->
+  <circle cx="13" cy="10.5" r="0.6" fill="url(#likeGradient)" />
+  <circle cx="14.5" cy="10.5" r="0.6" fill="url(#likeGradient)" />
+  <path d="M13.3 12C13.6 12.3 14.2 12.3 14.5 12" stroke="url(#likeGradient)" stroke-width="1" stroke-linecap="round" />
+</svg>
